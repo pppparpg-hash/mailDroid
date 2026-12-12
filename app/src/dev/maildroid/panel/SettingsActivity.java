@@ -87,6 +87,8 @@ public final class SettingsActivity extends Activity {
         }
         if (Build.VERSION.SDK_INT >= 33) takeBack();
         render();
+        LinearLayout screenCard = group(null);
+        row(screenCard, "Экран", screenSpec(), v -> chooseScreen());
     }
 
     @Override
@@ -382,6 +384,38 @@ public final class SettingsActivity extends Activity {
     }
 
     /** A card of rows, with a heading above it if one is given. */
+    /** The screen the guest draws: the last choice, or 3x by default. */
+    private String screenSpec() {
+        try {
+            java.util.List<String> l = Kernel.lines(new java.io.File(getFilesDir(), "display"));
+            if (!l.isEmpty()) return l.get(0).trim();
+        } catch (Exception ignored) {
+        }
+        return "3x";
+    }
+
+    private void chooseScreen() {
+        final String[] titles = {"3x — чётко (по умолчанию)", "2x — быстрее", "1x — максимум скорости"};
+        final String[] specs = {"1170x2532@3", "780x1688@2", "390x844@1"};
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Экран")
+                .setItems(titles, (d, w) -> {
+                    java.io.File f = new java.io.File(getFilesDir(), "display");
+                    try {
+                        if (w == 0) {
+                            f.delete();
+                        } else {
+                            java.io.FileOutputStream o = new java.io.FileOutputStream(f);
+                            o.write(specs[w].getBytes("UTF-8"));
+                            o.close();
+                        }
+                    } catch (Exception ignored) {
+                    }
+                    recreate();
+                })
+                .show();
+    }
+
     private LinearLayout group(String heading) {
         if (heading != null) {
             TextView h = label(body, heading.toUpperCase(java.util.Locale.getDefault()), 13, GREY);

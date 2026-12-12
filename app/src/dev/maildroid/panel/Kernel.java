@@ -87,10 +87,12 @@ final class Kernel {
             cmd.add("--panel-port");
             cmd.add(String.valueOf(port));
         }
-        // A lower backing scale for the phone's system: the same points on screen, fewer
-        // pixels to draw, which is what the CPU renderer's speed is made of.
-        cmd.add("--phone-display");
-        cmd.add("390x844@1");
+        // The screen choice from Settings: backing pixels and scale for the phone's system.
+        java.util.List<String> screen = lines(new File(home, "display"));
+        if (!screen.isEmpty()) {
+            cmd.add("--phone-display");
+            cmd.add(screen.get(0).trim());
+        }
         cmd.addAll(extra);
         java.util.List<String> program = lines(new File(home, "ikernel.run"));
         if (program.isEmpty()) cmd.add("/sbin/launchd"); else cmd.addAll(program);
