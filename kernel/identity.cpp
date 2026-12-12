@@ -71,7 +71,7 @@ bool configure_display(const char* spec) {
   if (!phone()) return false;
   // Only the phone layouts the app offers. The stored identity file is left as it is.
   for (unsigned points : {320u, 346u, 390u, 460u, 520u}) {
-    for (unsigned scale : {2u, 3u}) {
+    for (unsigned scale : {1u, 2u, 3u}) {
       unsigned w = points * scale, h = 2 * ((points * 422 + 195) / 390) * scale;
       char mode[32];
       snprintf(mode, sizeof mode, "%ux%u@%u", w, h, scale);
