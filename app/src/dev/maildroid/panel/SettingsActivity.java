@@ -89,6 +89,8 @@ public final class SettingsActivity extends Activity {
         render();
         LinearLayout screenCard = group(null);
         row(screenCard, "Экран", screenSpec(), v -> chooseScreen());
+        LinearLayout hzCard = group(null);
+        row(hzCard, "Частота кадров", refreshSpec(), v -> chooseRefresh());
     }
 
     @Override
@@ -442,6 +444,42 @@ public final class SettingsActivity extends Activity {
                 })
                 .setNegativeButton("Отмена", null)
                 .show();
+    }
+
+    /** Core Animation's beat, in frames a second. */
+    private String refreshSpec() {
+        try {
+            java.util.List<String> l = Kernel.lines(new java.io.File(getFilesDir(), "refresh"));
+            if (!l.isEmpty()) return l.get(0).trim() + " Гц";
+        } catch (Exception ignored) {
+        }
+        return "60 Гц (по умолчанию)";
+    }
+
+    private void chooseRefresh() {
+        final String[] titles = {"30 Гц — вдвое меньше работы", "45 Гц", "60 Гц (по умолчанию)", "90 Гц", "120 Гц"};
+        final String[] hz = {"30", "45", "60", "90", "120"};
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Частота кадров")
+                .setItems(titles, (d, w) -> {
+                    writePref("refresh", w == 2 ? null : hz[w]);
+                    recreate();
+                })
+                .show();
+    }
+
+    private void writePref(String name, String value) {
+        java.io.File f = new java.io.File(getFilesDir(), name);
+        try {
+            if (value == null || value.isEmpty()) {
+                f.delete();
+                return;
+            }
+            java.io.FileOutputStream o = new java.io.FileOutputStream(f);
+            o.write(value.getBytes("UTF-8"));
+            o.close();
+        } catch (Exception ignored) {
+        }
     }
 
     private LinearLayout group(String heading) {

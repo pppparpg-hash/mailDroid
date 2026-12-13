@@ -93,6 +93,12 @@ final class Kernel {
             cmd.add("--phone-display");
             cmd.add(screen.get(0).trim());
         }
+        // Core Animation's beat: fewer frames a second is less work for the CPU.
+        java.util.List<String> hz = lines(new File(home, "refresh"));
+        if (!hz.isEmpty()) {
+            cmd.add("--refresh");
+            cmd.add(hz.get(0).trim());
+        }
         cmd.addAll(extra);
         java.util.List<String> program = lines(new File(home, "ikernel.run"));
         if (program.isEmpty()) cmd.add("/sbin/launchd"); else cmd.addAll(program);
