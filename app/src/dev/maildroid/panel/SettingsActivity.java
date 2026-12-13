@@ -395,11 +395,12 @@ public final class SettingsActivity extends Activity {
     }
 
     private void chooseScreen() {
-        final String[] titles = {"3x — чётко (по умолчанию)", "2x — быстрее", "1x — максимум скорости"};
+        final String[] titles = {"3x — чётко (по умолчанию)", "2x — быстрее", "1x — максимум скорости", "Вручную: ШxВ@масштаб[:DPI]"};
         final String[] specs = {"1170x2532@3", "780x1688@2", "390x844@1"};
         new android.app.AlertDialog.Builder(this)
                 .setTitle("Экран")
                 .setItems(titles, (d, w) -> {
+                    if (w == 3) { askScreen(); return; }
                     java.io.File f = new java.io.File(getFilesDir(), "display");
                     try {
                         if (w == 0) {
@@ -413,6 +414,33 @@ public final class SettingsActivity extends Activity {
                     }
                     recreate();
                 })
+                .show();
+    }
+
+    /** A hand-typed display: "720x1560@2", or "720x1560@2:320" with an explicit dot pitch. */
+    private void askScreen() {
+        final android.widget.EditText e = new android.widget.EditText(this);
+        e.setHint("720x1560@2 или 720x1560@2:320");
+        e.setText("1170x2532@3");
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Разрешение")
+                .setView(e)
+                .setPositiveButton("OK", (d, w) -> {
+                    java.io.File f = new java.io.File(getFilesDir(), "display");
+                    try {
+                        String s = e.getText().toString().trim();
+                        if (s.isEmpty()) {
+                            f.delete();
+                        } else {
+                            java.io.FileOutputStream o = new java.io.FileOutputStream(f);
+                            o.write(s.getBytes("UTF-8"));
+                            o.close();
+                        }
+                    } catch (Exception ignored) {
+                    }
+                    recreate();
+                })
+                .setNegativeButton("Отмена", null)
                 .show();
     }
 

@@ -69,21 +69,18 @@ unsigned display_scale() { return g_scale; }
 
 bool configure_display(const char* spec) {
   if (!phone()) return false;
-  // Only the phone layouts the app offers. The stored identity file is left as it is.
-  for (unsigned points : {320u, 346u, 390u, 460u, 520u}) {
-    for (unsigned scale : {1u, 2u, 3u}) {
-      unsigned w = points * scale, h = 2 * ((points * 422 + 195) / 390) * scale;
-      char mode[32];
-      snprintf(mode, sizeof mode, "%ux%u@%u", w, h, scale);
-      if (strcmp(spec, mode)) continue;
-      g_id.panel_width = w;
-      g_id.panel_height = h;
-      g_id.panel_ppi = (460 * w + 585) / 1170;
-      g_scale = scale;
-      return true;
-    }
-  }
-  return false;
+  // "WIDTHxHEIGHT@SCALE" or "WIDTHxHEIGHT@SCALE:PPI". The identity file is left as it is.
+  unsigned w = 0, h = 0, scale = 0, ppi = 0;
+  int n = sscanf(spec, "%ux%u@%u:%u", &w, &h, &scale, &ppi);
+  if (n < 3 || w < 200 || w > 3000 || h < 400 || h > 6000) return false;
+  if (scale < 1 || scale > 3) return false;
+  if (n < 4) ppi = (460u * w + 585u) / 1170u;
+  if (ppi < 100 || ppi > 800) return false;
+  g_id.panel_width = w;
+  g_id.panel_height = h;
+  g_id.panel_ppi = ppi;
+  g_scale = scale;
+  return true;
 }
 
 bool phone() { return strncmp(get().machine, "iPhone", 6) == 0; }
